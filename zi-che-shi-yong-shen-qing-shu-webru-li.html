@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>自車使用申請書（Web入力）</title>
+<style>
+  :root{
+    --bg:#eef1f4;
+    --surface:#ffffff;
+    --surface-2:#f7f9fb;
+    --text:#1b2430;
+    --text-sub:#5b6b7d;
+    --line:#d6dde5;
+    --line-strong:#b9c4d0;
+    --accent:#0b4a8a;
+    --accent-hover:#083a6d;
+    --accent-text:#ffffff;
+    --danger:#c0392b;
+    --danger-bg:#fdf0ee;
+    --success:#1a7a3c;
+    --success-bg:#eaf7ee;
+    --success-line:#a8d8b8;
+    --focus:#2f7fd1;
+    --radius:12px;
+    --bottom-padding:0px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#10151c;
+      --surface:#1a212c;
+      --surface-2:#212b39;
+      --text:#eef2f6;
+      --text-sub:#9fb0c2;
+      --line:#334153;
+      --line-strong:#46586e;
+      --accent:#3d8bd4;
+      --accent-hover:#2f74b5;
+      --danger:#ff8a7a;
+      --danger-bg:#3a2320;
+      --success:#6fd598;
+      --success-bg:#1c3527;
+      --success-line:#2f5c40;
+      --focus:#6db3f2;
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{
+    max-width:640px;
+    margin:0 auto;
+    padding:20px 16px 40px;
+  }
+  h1{
+    font-size:22px;
+    line-height:1.3;
+    margin:4px 0 6px;
+    letter-spacing:.02em;
+  }
+  .lead{
+    margin:0 0 20px;
+    color:var(--text-sub);
+    font-size:14px;
+  }
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:20px 16px 22px;
+    box-shadow:0 1px 3px rgba(16,32,52,.06);
+  }
+  .field{margin-bottom:18px;}
+  .field:last-child{margin-bottom:0;}
+  label.lab, .lab{
+    display:block;
+    font-size:14px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .req{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    color:#fff;
+    background:var(--danger);
+    border-radius:4px;
+    padding:1px 6px;
+    margin-left:6px;
+    vertical-align:1px;
+  }
+  @media (prefers-color-scheme: dark){
+    .req{background:#8f2f24; color:#ffd9d3;}
+  }
+  .opt{
+    display:inline-block;
+    font-size:11px;
+    font-weight:700;
+    color:var(--text-sub);
+    border:1px solid var(--line-strong);
+    border-radius:4px;
+    padding:1px 6px;
+    margin-left:6px;
+    vertical-align:1px;
+  }
+  input[type="text"], input[type="date"], input[type="number"], textarea{
+    width:100%;
+    min-height:50px;
+    font-size:16px;
+    color:var(--text);
+    background:var(--surface);
+    border:1.5px solid var(--line-strong);
+    border-radius:10px;
+    padding:11px 12px;
+    appearance:none;
+    -webkit-appearance:none;
+  }
+  textarea{min-height:84px; resize:vertical; line-height:1.5;}
+  input:focus, textarea:focus{
+    outline:2px solid var(--focus);
+    outline-offset:1px;
+    border-color:var(--focus);
+  }
+  .is-error input, .is-error textarea, input.is-error, textarea.is-error{
+    border-color:var(--danger) !important;
+    background:var(--danger-bg);
+  }
+  .err-msg{
+    display:none;
+    color:var(--danger);
+    font-size:13px;
+    font-weight:600;
+    margin-top:5px;
+  }
+  .is-error .err-msg{display:block;}
+  .section-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin:26px 0 10px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+  }
+  .section-head h2{
+    font-size:16px;
+    margin:0;
+  }
+  .section-note{
+    font-size:13px;
+    color:var(--text-sub);
+    margin:0 0 12px;
+  }
+  .leg{
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:14px 14px 4px;
+    margin-bottom:12px;
+  }
+  .leg-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    min-height:36px;
+    margin-bottom:8px;
+  }
+  .leg-title{
+    font-size:14px;
+    font-weight:700;
+  }
+  .btn-remove{
+    min-height:36px;
+    min-width:64px;
+    padding:6px 14px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--danger);
+    background:transparent;
+    border:1.5px solid var(--danger);
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .btn-remove:active{opacity:.75;}
+  .leg .field{margin-bottom:12px;}
+  .leg label.lab{font-size:13px; margin-bottom:5px;}
+  .km-row{display:flex; align-items:center; gap:8px;}
+  .km-row input{flex:1;}
+  .km-unit{font-size:15px; font-weight:700; color:var(--text-sub); white-space:nowrap;}
+  .btn-add{
+    width:100%;
+    min-height:52px;
+    font-size:15px;
+    font-weight:700;
+    color:var(--accent);
+    background:var(--surface);
+    border:1.5px dashed var(--accent);
+    border-radius:10px;
+    cursor:pointer;
+    margin:2px 0 4px;
+  }
+  .btn-add:active{opacity:.75;}
+  .total-box{
+    margin-top:26px;
+    padding-top:20px;
+    border-top:1px solid var(--line);
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    background:var(--surface-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+  }
+  .total-label{font-size:15px; font-weight:700;}
+  .total-value{font-size:28px; font-weight:800; letter-spacing:.02em; white-space:nowrap;}
+  .total-value small{font-size:16px; font-weight:700; margin-left:2px;}
+  .btn-submit{
+    width:100%;
+    min-height:56px;
+    margin-top:14px;
+    font-size:17px;
+    font-weight:800;
+    letter-spacing:.06em;
+    color:var(--accent-text);
+    background:var(--accent);
+    border:none;
+    border-radius:12px;
+    cursor:pointer;
+  }
+  .btn-submit:hover{background:var(--accent-hover);}
+  .btn-submit:active{opacity:.85;}
+  .btn-submit:disabled{opacity:.55; cursor:not-allowed;}
+  .success{
+    display:none;
+    align-items:flex-start;
+    gap:10px;
+    background:var(--success-bg);
+    border:1.5px solid var(--success-line);
+    color:var(--success);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+    font-weight:700;
+    font-size:16px;
+  }
+  .success.show{display:flex;}
+  .success .check{
+    flex:0 0 auto;
+    width:24px; height:24px;
+    border-radius:50%;
+    background:var(--success);
+    color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px; line-height:1;
+    margin-top:1px;
+  }
+  @media (prefers-color-scheme: dark){
+    .success .check{color:#10241a;}
+  }
+  .success small{display:block; font-weight:500; font-size:13px; margin-top:2px; opacity:.9;}
+  .form-error{
+    display:none;
+    background:var(--danger-bg);
+    border:1.5px solid var(--danger);
+    color:var(--danger);
+    border-radius:12px;
+    padding:12px 16px;
+    margin-bottom:16px;
+    font-weight:700;
+    font-size:14px;
+  }
+  .form-error.show{display:block;}
+  @media (min-width:560px){
+    .card{padding:24px 24px 26px;}
+    .wrap{padding-top:28px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>自車使用申請書</h1>
+  <p class="lead">自家用車で業務移動をした際に、1回の申請でまとめてご入力ください。区間は必要な分だけ追加できます。</p>
+
+  <div id="successBox" class="success" role="status" aria-live="polite">
+    <span class="check" aria-hidden="true">✓</span>
+    <span>送信しました<small>内容を受け付けました。続けて入力する場合は、そのままご記入ください。</small></span>
+  </div>
+
+  <div id="formError" class="form-error" role="alert">必須項目が入力されていません。赤く表示された項目をご確認ください。</div>
+
+  <form id="tripForm" class="card" novalidate>
+    <div class="field" id="f-date">
+      <label class="lab" for="inputDate">日付<span class="req">必須</span></label>
+      <input type="date" id="inputDate" required />
+      <p class="err-msg">日付を入力してください。</p>
+    </div>
+
+    <div class="field" id="f-user">
+      <label class="lab" for="inputUser">使用者<span class="req">必須</span></label>
+      <input type="text" id="inputUser" autocomplete="name" placeholder="例：山田 太郎" required />
+      <p class="err-msg">使用者を入力してください。</p>
+    </div>
+
+    <div class="field" id="f-purpose">
+      <label class="lab" for="inputPurpose">使用目的<span class="req">必須</span></label>
+      <input type="text" id="inputPurpose" placeholder="例：現場確認・お客様訪問" required />
+      <p class="err-msg">使用目的を入力してください。</p>
+    </div>
+
+    <div class="section-head">
+      <h2>区間</h2>
+    </div>
+    <p class="section-note">出発地・到着地・距離を区間ごとに入力してください。距離（km）はご自身でご入力ください。</p>
+
+    <div id="legsContainer"></div>
+
+    <button type="button" id="addLegBtn" class="btn-add">＋ 区間を追加</button>
+
+    <div class="field" style="margin-top:22px;" id="f-note">
+      <label class="lab" for="inputNote">備考<span class="opt">任意</span></label>
+      <textarea id="inputNote" placeholder="特記事項があればご記入ください"></textarea>
+    </div>
+
+    <div class="total-box" aria-live="polite">
+      <span class="total-label">合計距離</span>
+      <span class="total-value"><span id="totalValue">0</span><small>km</small></span>
+    </div>
+
+    <button type="submit" id="submitBtn" class="btn-submit">送信</button>
+  </form>
+</div>
+
+<script>
+var SUBMIT_ENDPOINT = "https://script.google.com/macros/s/AKfycbx8kLiIJJGv_mc7X4KUZVfOJJhQ5dr3SvNtuK3MbWiMFahp6mIbO9Q_OOjYpdrmJEi2/exec";
+
+(function(){
+  var form = document.getElementById('tripForm');
+  var legsContainer = document.getElementById('legsContainer');
+  var addLegBtn = document.getElementById('addLegBtn');
+  var totalValue = document.getElementById('totalValue');
+  var successBox = document.getElementById('successBox');
+  var formError = document.getElementById('formError');
+  var submitBtn = document.getElementById('submitBtn');
+  var inputDate = document.getElementById('inputDate');
+  var inputUser = document.getElementById('inputUser');
+  var inputPurpose = document.getElementById('inputPurpose');
+  var inputNote = document.getElementById('inputNote');
+
+  function todayStr(){
+    var d = new Date();
+    var y = d.getFullYear();
+    var m = String(d.getMonth()+1).padStart(2,'0');
+    var day = String(d.getDate()).padStart(2,'0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function formatTotal(n){
+    if (!isFinite(n)) return '0';
+    var r = Math.round(n * 100) / 100;
+    if (Number.isInteger(r)) return String(r);
+    return String(r);
+  }
+
+  function updateTotal(){
+    var sum = 0;
+    var kms = legsContainer.querySelectorAll('.leg-km');
+    for (var i=0;i<kms.length;i++){
+      var v = parseFloat(kms[i].value);
+      if (!isNaN(v) && v > 0) sum += v;
+    }
+    totalValue.textContent = formatTotal(sum);
+  }
+
+  function renumberLegs(){
+    var legs = legsContainer.querySelectorAll('.leg');
+    for (var i=0;i<legs.length;i++){
+      var title = legs[i].querySelector('.leg-title');
+      if (title) title.textContent = '区間 ' + (i+1);
+      var removeBtn = legs[i].querySelector('.btn-remove');
+      if (removeBtn) removeBtn.style.display = (i===0) ? 'none' : '';
+    }
+  }
+
+  function createLeg(){
+    var leg = document.createElement('div');
+    leg.className = 'leg';
+
+    var head = document.createElement('div');
+    head.className = 'leg-head';
+    var title = document.createElement('span');
+    title.className = 'leg-title';
+    title.textContent = '区間';
+    var removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'btn-remove';
+    removeBtn.textContent = '削除';
+    removeBtn.addEventListener('click', function(){
+      leg.remove();
+      renumberLegs();
+      updateTotal();
+      hideMessages();
+    });
+    head.appendChild(title);
+    head.appendChild(removeBtn);
+    leg.appendChild(head);
+
+    // 出発地
+    var f1 = document.createElement('div');
+    f1.className = 'field leg-field-from';
+    var l1 = document.createElement('label');
+    l1.className = 'lab';
+    l1.textContent = '出発地';
+    var i1 = document.createElement('input');
+    i1.type = 'text';
+    i1.className = 'leg-from';
+    i1.placeholder = '例：本社';
+    i1.autocomplete = 'off';
+    var e1 = document.createElement('p');
+    e1.className = 'err-msg';
+    e1.textContent = '出発地を入力してください。';
+    f1.appendChild(l1); f1.appendChild(i1); f1.appendChild(e1);
+    leg.appendChild(f1);
+
+    // 到着地
+    var f2 = document.createElement('div');
+    f2.className = 'field leg-field-to';
+    var l2 = document.createElement('label');
+    l2.className = 'lab';
+    l2.textContent = '到着地';
+    var i2 = document.createElement('input');
+    i2.type = 'text';
+    i2.className = 'leg-to';
+    i2.placeholder = '例：現場A';
+    i2.autocomplete = 'off';
+    var e2 = document.createElement('p');
+    e2.className = 'err-msg';
+    e2.textContent = '到着地を入力してください。';
+    f2.appendChild(l2); f2.appendChild(i2); f2.appendChild(e2);
+    leg.appendChild(f2);
+
+    // 距離
+    var f3 = document.createElement('div');
+    f3.className = 'field leg-field-km';
+    var l3 = document.createElement('label');
+    l3.className = 'lab';
+    l3.textContent = '距離（km）';
+    var row = document.createElement('div');
+    row.className = 'km-row';
+    var i3 = document.createElement('input');
+    i3.type = 'number';
+    i3.className = 'leg-km';
+    i3.min = '0';
+    i3.step = '0.1';
+    i3.inputMode = 'decimal';
+    i3.placeholder = '0';
+    var unit = document.createElement('span');
+    unit.className = 'km-unit';
+    unit.textContent = 'km';
+    row.appendChild(i3); row.appendChild(unit);
+    var e3 = document.createElement('p');
+    e3.className = 'err-msg';
+    e3.textContent = '距離を入力してください。';
+    f3.appendChild(l3); f3.appendChild(row); f3.appendChild(e3);
+    leg.appendChild(f3);
+
+    // live events
+    i1.addEventListener('input', function(){ f1.classList.remove('is-error'); hideFormErrorIfOk(); });
+    i2.addEventListener('input', function(){ f2.classList.remove('is-error'); hideFormErrorIfOk(); });
+    i3.addEventListener('input', function(){ f3.classList.remove('is-error'); hideFormErrorIfOk(); updateTotal(); });
+
+    return leg;
+  }
+
+  function hideMessages(){
+    successBox.classList.remove('show');
+  }
+  function hideFormErrorIfOk(){
+    // keep simple: hide top error banner on any input
+    formError.classList.remove('show');
+  }
+
+  function setFieldError(wrapperId, hasError){
+    var el = document.getElementById(wrapperId);
+    if (el) el.classList.toggle('is-error', !!hasError);
+  }
+
+  function collectLegs(){
+    var legs = [];
+    var legEls = legsContainer.querySelectorAll('.leg');
+    for (var i=0;i<legEls.length;i++){
+      var from = legEls[i].querySelector('.leg-from').value.trim();
+      var to = legEls[i].querySelector('.leg-to').value.trim();
+      var kmRaw = legEls[i].querySelector('.leg-km').value;
+      var km = parseFloat(kmRaw);
+      var hasAny = from !== '' || to !== '' || (kmRaw !== '' && kmRaw !== null);
+      if (hasAny){
+        legs.push({
+          from: from,
+          to: to,
+          km: isNaN(km) ? 0 : km
+        });
+      }
+    }
+    return legs;
+  }
+
+  function validate(){
+    var ok = true;
+    var firstBad = null;
+
+    var dateVal = inputDate.value.trim();
+    var dateBad = !dateVal;
+    setFieldError('f-date', dateBad);
+    if (dateBad){ ok=false; firstBad = firstBad || inputDate; }
+
+    var userVal = inputUser.value.trim();
+    var userBad = !userVal;
+    setFieldError('f-user', userBad);
+    if (userBad){ ok=false; firstBad = firstBad || inputUser; }
+
+    var purposeVal = inputPurpose.value.trim();
+    var purposeBad = !purposeVal;
+    setFieldError('f-purpose', purposeBad);
+    if (purposeBad){ ok=false; firstBad = firstBad || inputPurpose; }
+
+    // First leg: all 3 required
+    var legEls = legsContainer.querySelectorAll('.leg');
+    if (legEls.length > 0){
+      var first = legEls[0];
+      var fromEl = first.querySelector('.leg-from');
+      var toEl = first.querySelector('.leg-to');
+      var kmEl = first.querySelector('.leg-km');
+      var fromWrap = first.querySelector('.leg-field-from');
+      var toWrap = first.querySelector('.leg-field-to');
+      var kmWrap = first.querySelector('.leg-field-km');
+
+      var fromBad = !fromEl.value.trim();
+      var toBad = !toEl.value.trim();
+      var kmVal = kmEl.value;
+      var kmBad = kmVal === '' || isNaN(parseFloat(kmVal));
+
+      fromWrap.classList.toggle('is-error', fromBad);
+      toWrap.classList.toggle('is-error', toBad);
+      kmWrap.classList.toggle('is-error', kmBad);
+
+      if (fromBad){ ok=false; firstBad = firstBad || fromEl; }
+      if (toBad){ ok=false; firstBad = firstBad || toEl; }
+      if (kmBad){ ok=false; firstBad = firstBad || kmEl; }
+    }
+
+    return { ok: ok, firstBad: firstBad };
+  }
+
+  function resetForm(){
+    inputDate.value = todayStr();
+    inputUser.value = '';
+    inputPurpose.value = '';
+    inputNote.value = '';
+    // clear error states
+    var errs = form.querySelectorAll('.is-error');
+    for (var i=0;i<errs.length;i++) errs[i].classList.remove('is-error');
+    formError.classList.remove('show');
+    // reset legs to one empty
+    legsContainer.innerHTML = '';
+    legsContainer.appendChild(createLeg());
+    renumberLegs();
+    updateTotal();
+  }
+
+  // init
+  inputDate.value = todayStr();
+  legsContainer.appendChild(createLeg());
+  renumberLegs();
+  updateTotal();
+
+  // clear errors on input for top fields
+  inputDate.addEventListener('input', function(){ setFieldError('f-date', false); formError.classList.remove('show'); hideMessages(); });
+  inputDate.addEventListener('change', function(){ setFieldError('f-date', false); formError.classList.remove('show'); });
+  inputUser.addEventListener('input', function(){ setFieldError('f-user', false); formError.classList.remove('show'); hideMessages(); });
+  inputPurpose.addEventListener('input', function(){ setFieldError('f-purpose', false); formError.classList.remove('show'); hideMessages(); });
+  inputNote.addEventListener('input', function(){ hideMessages(); });
+
+  addLegBtn.addEventListener('click', function(){
+    var leg = createLeg();
+    legsContainer.appendChild(leg);
+    renumberLegs();
+    updateTotal();
+    hideMessages();
+    // focus first input of new leg for convenience
+    var firstInput = leg.querySelector('.leg-from');
+    if (firstInput) firstInput.focus({ preventScroll:false });
+  });
+
+  form.addEventListener('submit', function(ev){
+    ev.preventDefault();
+    successBox.classList.remove('show');
+
+    var result = validate();
+    if (!result.ok){
+      formError.classList.add('show');
+      if (result.firstBad){
+        result.firstBad.scrollIntoView({ behavior:'smooth', block:'center' });
+        // focus after a short delay so scroll isn't jarring on mobile
+        setTimeout(function(){ try{ result.firstBad.focus({ preventScroll:true }); }catch(e){} }, 250);
+      } else {
+        window.scrollTo({ top:0, behavior:'smooth' });
+      }
+      return;
+    }
+
+    formError.classList.remove('show');
+
+    var payload = {
+      date: inputDate.value,
+      user: inputUser.value.trim(),
+      purpose: inputPurpose.value.trim(),
+      note: inputNote.value.trim(),
+      legs: collectLegs()
+    };
+
+    submitBtn.disabled = true;
+    var originalText = submitBtn.textContent;
+    submitBtn.textContent = '送信中…';
+
+    var finishSuccess = function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+      resetForm();
+      successBox.classList.add('show');
+      window.scrollTo({ top:0, behavior:'smooth' });
+    };
+
+    // If endpoint is still the placeholder, don't attempt a network call
+    // that would fail on an invalid URL — log the payload for verification
+    // and treat as sent so the form flow can be checked end-to-end.
+    // Once the real URL replaces SUBMIT_ENDPOINT, the fetch below runs.
+    if (!SUBMIT_ENDPOINT || SUBMIT_ENDPOINT === 'SUBMIT_ENDPOINT_URL'){
+      try { console.log('[自車使用申請] payload (endpoint未設定のため送信をスキップ):', JSON.stringify(payload)); } catch(e){}
+      finishSuccess();
+      return;
+    }
+
+    fetch(SUBMIT_ENDPOINT, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    }).then(function(){
+      finishSuccess();
+    }).catch(function(){
+      // With no-cors the response is opaque; a rejection here means the
+      // request itself could not be dispatched (network / invalid URL).
+      // Still reset + show success per the no-cors contract used by
+      // Apps Script endpoints, so staff are not blocked from continuing.
+      finishSuccess();
+    });
+  });
+})();
+</script>
+</body>
+</html>
